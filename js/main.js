@@ -1,75 +1,142 @@
+// Nucli de la web: so, navegació, autoscroll i vídeo d'Avui. La resta d'escenes són a js/escenes/.
+
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+// En recarregar, sempre es comença a la pantalla inicial
+history.scrollRestoration = 'manual';
 
 const blocs = gsap.utils.toArray('.bloc');
-const DURADA_CANVI = 1;
-const VOLUM_AMBIENT = 0.35; // 0 = silenci, 1 = volum original
-const DURADA_FADE = 800; // mil·lisegons que triga el so a apagar-se en sortir d'un bloc
-let blocActiu = 0;
-let enTransicio = false;
+const DURADA_CANVI = 1.8; // s
+const VOLUM_AMBIENT = 0.35;
+const DURADA_FADE = 1.5; // s
 
-// ---------------------------------------------------------------------------
-// SO
-// ---------------------------------------------------------------------------
-// Cada bloc té una llista de pistes: la locució i, quan hi sigui, el so ambient.
-// html5: true fa que el so funcioni també obrint la web amb doble clic.
+// Amb corba, perquè un fade lineal sona com un tall
+const CORBA_FADE_OUT = 'power2.out';
+const CORBA_FADE_IN = 'power2.in';
+let blocActual = 0;
+let enTransicio = false; // true mentre es passa d'un bloc a un altre
+let fiTransicio = 0; // moment (ms) en què ha acabat l'última transició
+
+// ---------- SO ----------
+// Si dos blocs tenen el mateix ambient, comparteixen la pista i no es talla
 const locucions = [];
+const ambients = {};
 const pistes = blocs.map((bloc, i) => {
   const llista = [];
   if (bloc.dataset.locucio) {
     locucions[i] = new Howl({ src: [bloc.dataset.locucio], html5: true });
     llista.push(locucions[i]);
   }
-  if (bloc.dataset.ambient) {
-    llista.push(new Howl({ src: [bloc.dataset.ambient], html5: true, loop: true, volume: VOLUM_AMBIENT }));
+  const fitxer = bloc.dataset.ambient;
+  if (fitxer) {
+    ambients[fitxer] ??= new Howl({ src: [fitxer], html5: true, loop: true, volume: VOLUM_AMBIENT });
+    llista.push(ambients[fitxer]);
   }
   return llista;
 });
 
-// El navegador no deixa sonar res fins que l'usuari ha clicat a la pàgina
-let iniciat = false;
-let blocSonant = null;
+// So de Pixabay
+const VOLUM_WHOOSH = 0.7;
+const whoosh = new Howl({ src: ['media/audio/SFX_TRANSICIO_WHOOSH.mp3'], html5: true, volume: VOLUM_WHOOSH });
 
-// Cada pista recorda el seu volum per recuperar-lo després d'un fade out
+// El navegador no deixa sonar res fins al primer clic
+let iniciat = false;
+
 pistes.flat().forEach((pista) => { pista.volumBase = pista.volume(); });
 
-// Fade out d'una pista i, en acabar, l'atura i li torna el volum.
-// El número de torn evita aturar-la si mentrestant ha tornat a sonar.
+function aturarFade(pista) {
+  if (pista.fadeOut) pista.fadeOut.kill();
+  pista.fadeOut = null;
+}
+
 function fondre(pista) {
-  pista.torn = (pista.torn || 0) + 1;
+  aturarFade(pista);
   if (!pista.playing()) {
     pista.stop();
     return;
   }
-  const torn = pista.torn;
-  pista.fade(pista.volume(), 0, DURADA_FADE);
-  pista.once('fade', () => {
-    if (pista.torn !== torn) return;
-    pista.stop();
-    pista.volume(pista.volumBase);
+  const volum = { valor: pista.volume() };
+  pista.fadeOut = gsap.to(volum, {
+    valor: 0,
+    duration: DURADA_FADE,
+    ease: CORBA_FADE_OUT,
+    onUpdate: () => pista.volume(volum.valor),
+    onComplete: () => {
+      pista.fadeOut = null;
+      pista.stop();
+      pista.volume(pista.volumBase);
+    },
   });
 }
 
-function aturarSo() {
-  if (blocSonant !== null) pistes[blocSonant].forEach(fondre);
-  blocSonant = null;
+function aturarSo(i, desti) {
+  pistes[i].filter((pista) => desti === i || !pistes[desti].includes(pista)).forEach(fondre);
+  posarPausa(false);
+  amagarSeguent();
 }
 
 function sonarBloc(i) {
-  if (!iniciat || i === blocSonant) return;
-  aturarSo();
-  blocSonant = i;
+  if (!iniciat) return;
   pistes[i].forEach((pista) => {
-    pista.torn = (pista.torn || 0) + 1; // anul·la un fade out pendent
+    if (pista !== locucions[i] && pista.playing() && !pista.fadeOut) return;
+    aturarFade(pista);
     pista.stop();
     pista.volume(pista.volumBase);
-    pista.play();
+    if (pista === locucions[i]) pista.acabada = false;
+    pista.idSo = pista.play();
   });
 }
 
-// ---------------------------------------------------------------------------
-// SUBTÍTOLS
-// ---------------------------------------------------------------------------
-// Cada bloc carrega el seu fitxer WebVTT. Adaptat de llegirVTT del prototip (web_previa).
+// ---------- PAUSA DE LA VEU ----------
+const btnPausa = document.getElementById('btn-pausa');
+let pausat = false;
+let modeManual = false; // true quan l'usuari fa scroll pel seu compte
+
+function actualitzarBotoPausa() {
+  btnPausa.setAttribute('aria-pressed', pausat);
+}
+
+function posarPausa(estat) {
+  pausat = estat;
+  actualitzarBotoPausa();
+}
+
+btnPausa.addEventListener('click', () => {
+  const locucio = locucions[blocActual];
+  if (!locucio || enTransicio) return;
+  if (!pausat) {
+    if (!locucio.playing()) return;
+    locucio.pause();
+    posarPausa(true);
+  } else {
+    locucio.play(locucio.idSo);
+    posarPausa(false);
+  }
+});
+
+// ---------- FINAL D'ESCENA ----------
+const botonsSeguent = blocs.map((bloc, i) => {
+  if (!locucions[i] || !blocs[i + 1]) return null;
+  const nom = blocs[i + 1].querySelector('h1, h2').textContent;
+  const boto = document.createElement('button');
+  boto.type = 'button';
+  boto.className = 'btn-principal btn-seguent';
+  boto.textContent = nom;
+  const fletxa = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-down icona" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M6 9l6 6l6 -6" /></svg>';
+  boto.insertAdjacentHTML('afterbegin', fletxa);
+  boto.insertAdjacentHTML('beforeend', fletxa);
+  boto.setAttribute('aria-label', `Capa següent: ${nom}`);
+  boto.hidden = true;
+  boto.addEventListener('click', () => anarA(i + 1));
+  bloc.appendChild(boto);
+  locucions[i].on('end', () => { if (blocActual === i && !enTransicio) boto.hidden = false; });
+  return boto;
+});
+
+function amagarSeguent() {
+  botonsSeguent.forEach((boto) => { if (boto) boto.hidden = true; });
+}
+
+// ---------- SUBTÍTOLS ----------
 function llegirVTT(text) {
   const segons = (s) => s.split(':').reverse().reduce((acc, v, i) => acc + parseFloat(v) * 60 ** i, 0);
   return text.replace(/\r/g, '').split('\n\n').map((bloc) => {
@@ -93,7 +160,7 @@ blocs.forEach((bloc, i) => {
 });
 
 let textActual = '';
-let subtitolsActius = true; // els subtítols surten per defecte
+let subtitolsActius = true;
 
 function mostrarSubtitol(text) {
   const visible = subtitolsActius && Boolean(text);
@@ -103,96 +170,309 @@ function mostrarSubtitol(text) {
   subtitols.hidden = !visible;
 }
 
-// Botó per mostrar o amagar els subtítols
 const btnSubtitols = document.getElementById('btn-subtitols');
 btnSubtitols.addEventListener('click', () => {
   subtitolsActius = !subtitolsActius;
-  btnSubtitols.textContent = subtitolsActius ? 'Amaga els subtítols' : 'Mostra els subtítols';
+  btnSubtitols.setAttribute('aria-pressed', subtitolsActius);
 });
 
-// Botó per silenciar o activar tot el so (locucions i ambients)
 const btnSo = document.getElementById('btn-so');
+const volumGeneral = { valor: 1 };
 let silenciat = false;
 btnSo.addEventListener('click', () => {
   silenciat = !silenciat;
-  Howler.mute(silenciat);
-  btnSo.textContent = silenciat ? 'Activa el so' : 'Silencia el so';
+  gsap.to(volumGeneral, {
+    valor: silenciat ? 0 : 1,
+    duration: DURADA_FADE,
+    ease: silenciat ? CORBA_FADE_OUT : CORBA_FADE_IN,
+    overwrite: true,
+    onUpdate: () => Howler.volume(volumGeneral.valor),
+  });
+  btnSo.setAttribute('aria-pressed', silenciat);
 });
 
-// A cada fotograma es mostra el subtítol que correspon al temps de la locució
 gsap.ticker.add(() => {
-  const locucio = blocSonant !== null ? locucions[blocSonant] : null;
+  const locucio = locucions[blocActual];
   let text = '';
-  if (locucio && locucio.playing()) {
+  if (locucio && !enTransicio && (locucio.playing() || pausat)) {
     const t = locucio.seek();
-    const cue = cues[blocSonant].find((c) => t >= c.inici && t < c.fi);
+    const cue = cues[blocActual].find((c) => t >= c.inici && t < c.fi);
     if (cue) text = cue.text;
   }
   mostrarSubtitol(text);
 });
 
-// ---------------------------------------------------------------------------
-// NAVEGACIÓ
-// ---------------------------------------------------------------------------
-// Desplaçament animat fins a un bloc. Si n'hi ha un en marxa, el nou el substitueix.
-// El so del bloc comença en arribar, per no sentir els blocs que es travessen.
+// ---------- NAVEGACIÓ ----------
+// Única funció que canvia de bloc
 function anarA(i) {
   const desti = gsap.utils.clamp(0, blocs.length - 1, i);
+  const reiniciaSo = desti !== blocActual || Boolean(escenes[desti]);
+  if (reiniciaSo) aturarSo(blocActual, desti);
+  if (desti !== blocActual) {
+    whoosh.stop();
+    whoosh.play();
+  }
+  blocActual = desti;
   iniciat = true;
   enTransicio = true;
-  if (desti !== blocSonant) aturarSo();
+  modeManual = false;
+  retorn = null;
+  marcarPunt(desti);
+  logotipFix.classList.toggle('visible', desti !== 0);
+  barraControls.classList.toggle('visible', desti !== 0);
+  blocs.forEach((bloc) => bloc.querySelector('.video-fons')?.pause());
+  mostrarIntertitol(desti);
+  const y = escenes[desti] ? escenes[desti].start : blocs[desti];
   gsap.to(window, {
-    scrollTo: { y: blocs[desti], autoKill: false },
+    scrollTo: { y, autoKill: false },
     duration: DURADA_CANVI,
     ease: 'power2.inOut',
     overwrite: true,
     onComplete: () => {
       enTransicio = false;
-      sonarBloc(desti);
+      fiTransicio = performance.now();
+      if (reiniciaSo) sonarBloc(desti);
     },
   });
 }
 
-document.getElementById('btn-comencar').addEventListener('click', () => anarA(1)); // 1 = Avui
-document.getElementById('btn-amunt').addEventListener('click', () => anarA(blocActiu - 1));
-document.getElementById('btn-avall').addEventListener('click', () => anarA(blocActiu + 1));
+// ---------- INTERTÍTOLS ----------
+// Títol i període de cada escena
+const DURADA_FOS_ENTRADA = 1; // s
+const DURADA_FOS_SORTIDA = 2;
+const PAUSA_INTERTITOL = 4;
+const PAUSA_PERIODE = 5;
+let animacioIntertitol = null;
 
-// Un botó per a cada bloc, amb el mateix número que el seu títol
-const llistaPunts = document.querySelector('.punts');
-
-const punts = blocs.map((bloc, i) => {
-  const li = document.createElement('li');
-  const boto = document.createElement('button');
-  boto.type = 'button';
-  boto.textContent = i;
-  boto.setAttribute('aria-label', `Anar a ${bloc.querySelector('h1, h2').textContent}`);
-  boto.addEventListener('click', () => anarA(i));
-  li.appendChild(boto);
-  llistaPunts.appendChild(li);
-  return boto;
-});
-
-// Cada vídeo de fons només es reprodueix quan el seu bloc és l'actiu
-function activarBloc(i) {
-  blocActiu = i;
-  punts.forEach((boto, j) => boto.setAttribute('aria-current', j === i));
-  blocs.forEach((bloc, j) => {
-    const video = bloc.querySelector('.video-fons');
-    if (!video) return;
-    if (j === i) video.play().catch(() => {});
-    else video.pause();
-  });
-  if (!enTransicio) sonarBloc(i);
+function mostrarIntertitol(desti) {
+  animacioIntertitol?.kill();
+  gsap.set('.bloc[data-locucio] h2, .periode', { opacity: 0 });
+  const titol = blocs[desti].dataset.locucio && blocs[desti].querySelector('h2');
+  if (!titol) return;
+  animacioIntertitol = gsap.timeline({ delay: DURADA_CANVI })
+    .fromTo(titol, { opacity: 0 }, { opacity: 1, duration: DURADA_FOS_ENTRADA, ease: 'power2.out' })
+    .to(titol, { opacity: 0, duration: DURADA_FOS_SORTIDA, ease: 'power2.in' }, `+=${PAUSA_INTERTITOL}`);
+  const periode = blocs[desti].querySelector('.periode');
+  if (!periode) return;
+  animacioIntertitol
+    .fromTo(periode, { opacity: 0 }, { opacity: 1, duration: DURADA_FOS_ENTRADA, ease: 'power2.out' })
+    .to(periode, { opacity: 0, duration: DURADA_FOS_SORTIDA, ease: 'power2.in' }, `+=${PAUSA_PERIODE}`);
 }
 
-// El bloc actiu és el que travessa el centre de la pantalla
+document.getElementById('btn-comencar').addEventListener('click', () => anarA(1)); // 1 = Avui
+const logotipFix = document.querySelector('.logotip-fix');
+logotipFix.addEventListener('click', () => anarA(0));
+const barraControls = document.querySelector('.controls');
+const btnAmunt = document.getElementById('btn-amunt');
+const btnAvall = document.getElementById('btn-avall');
+btnAmunt.addEventListener('click', () => anarA(blocActual - 1));
+btnAvall.addEventListener('click', () => anarA(blocActual + 1));
+
+const punts = [...document.querySelectorAll('.punts button')];
+punts.forEach((boto, i) => boto.addEventListener('click', () => anarA(i)));
+
+function marcarPunt(i) {
+  punts.forEach((boto, j) => boto.setAttribute('aria-current', j === i));
+  btnAmunt.disabled = i === 0;
+  btnAvall.disabled = i === blocs.length - 1;
+}
+marcarPunt(0);
+
+// ---------- ESCENES FIXADES ----------
+// Adaptat de https://codepen.io/GreenSock/pen/MYyBrZw
+const RECORREGUT_ESCENA = '+=200%';
+const escenes = []; // ScrollTrigger de cada escena
+// Línia de temps de cada escena (dura tota la locució)
+const animacionsEscena = [];
+
 blocs.forEach((bloc, i) => {
-  ScrollTrigger.create({
-    trigger: bloc,
-    start: 'top center',
-    end: 'bottom center',
-    onToggle: (self) => { if (self.isActive) activarBloc(i); },
+  if (bloc.dataset.locucio) {
+    escenes[i] = ScrollTrigger.create({
+      trigger: bloc,
+      start: 'top top',
+      end: RECORREGUT_ESCENA,
+      pin: true,
+      onUpdate: (self) => {
+        if (animacionsEscena[i] && !segueixLaVeu(i)) animacionsEscena[i].progress(self.progress);
+      },
+    });
+  }
+});
+
+// ---------- AUTOSCROLL ----------
+// La pàgina segueix el temps de la veu
+
+function posicioEscena(i, temps) {
+  const escena = escenes[i];
+  const durada = locucions[i].duration();
+  const progres = durada ? gsap.utils.clamp(0, 1, temps / durada) : 0;
+  return escena.start + progres * (escena.end - escena.start);
+}
+
+const ESPERA_MODE_MANUAL = 2000; // ms
+const DURADA_RETORN = 1.2; // s
+const CORBA_RETORN = gsap.parseEase('power2.inOut');
+let ultimGest = 0;
+let retorn = null; // { t0, y0 } mentre la pàgina torna on és la veu
+
+gsap.ticker.add(() => {
+  if (enTransicio || !escenes[blocActual]) return;
+  const locucio = locucions[blocActual];
+  if (!locucio.playing()) return;
+  const desti = posicioEscena(blocActual, locucio.seek());
+  if (!modeManual) {
+    window.scrollTo(0, desti);
+    return;
+  }
+  if (performance.now() - ultimGest < ESPERA_MODE_MANUAL) return;
+  const y = window.scrollY;
+  if (!retorn) {
+    if (desti < y - 1) return;
+    retorn = { t0: performance.now(), y0: y };
+  }
+  const p = Math.min(1, (performance.now() - retorn.t0) / (DURADA_RETORN * 1000));
+  window.scrollTo(0, retorn.y0 + (desti - retorn.y0) * CORBA_RETORN(p));
+  if (p === 1) {
+    retorn = null;
+    modeManual = false;
+  }
+});
+
+// L'animació segueix la veu i no la pàgina, que es mouria a salts
+function segueixLaVeu(i) {
+  const locucio = locucions[i];
+  return i === blocActual && !enTransicio && !modeManual && (locucio.playing() || pausat);
+}
+
+gsap.ticker.add(() => {
+  const i = blocActual;
+  const animacio = animacionsEscena[i];
+  if (!animacio || !segueixLaVeu(i) || !locucions[i].duration()) return;
+  animacio.progress(gsap.utils.clamp(0, 1, locucions[i].seek() / locucions[i].duration()));
+});
+
+locucions.forEach((locucio, i) => {
+  if (!escenes[i]) return;
+  locucio.on('end', () => {
+    if (blocActual !== i || enTransicio) return;
+    locucio.acabada = true;
+    if (!modeManual) window.scrollTo(0, escenes[i].end);
   });
 });
 
-activarBloc(0);
+// ---------- MODE MANUAL ----------
+// Quan l'usuari fa scroll, la veu continua; en parar 2 s, la pàgina hi torna
+
+function tempsDeLaPosicio(i, y) {
+  const escena = escenes[i];
+  const progres = gsap.utils.clamp(0, 1, (y - escena.start) / (escena.end - escena.start));
+  return progres * locucions[i].duration();
+}
+
+function entrarModeManual() {
+  if (enTransicio || !iniciat) return;
+  modeManual = true;
+  ultimGest = performance.now();
+  retorn = null;
+}
+
+// Adaptat de https://codepen.io/GreenSock/pen/XWzRraJ
+ScrollTrigger.observe({
+  target: window,
+  type: 'wheel,touch',
+  tolerance: 0,
+  debounce: false,
+  onChangeY: entrarModeManual,
+});
+
+// Teclat
+const TECLES_AVALL = ['ArrowDown', 'PageDown', 'End', ' '];
+const TECLES_AMUNT = ['ArrowUp', 'PageUp', 'Home'];
+window.addEventListener('keydown', (e) => {
+  if (!TECLES_AVALL.includes(e.key) && !TECLES_AMUNT.includes(e.key)) return;
+  if (['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.key === ' ' && e.target.tagName === 'BUTTON') return;
+  const direccio = TECLES_AMUNT.includes(e.key) || (e.key === ' ' && e.shiftKey) ? -1 : 1;
+  if (gestAlLimit(direccio)) {
+    e.preventDefault();
+    return;
+  }
+  entrarModeManual();
+});
+
+document.addEventListener('pointerdown', (e) => {
+  if (e.target === document.documentElement) entrarModeManual();
+});
+
+// ---------- LÍMITS DE L'SCROLL ----------
+// Per canviar de bloc cal un botó, perquè ningú se salti una escena sense voler
+const ESPERA_DESPRES_TRANSICIO = 600; // ms, per la inèrcia del trackpad
+
+function limitsBloc(i) {
+  if (escenes[i]) return [escenes[i].start, escenes[i].end];
+  // blocs sense escena: només es mouen si són més alts que la pantalla (secció final)
+  const y = blocs[i].getBoundingClientRect().top + window.scrollY;
+  return [y, y + Math.max(0, blocs[i].offsetHeight - window.innerHeight)];
+}
+
+function gestAlLimit(direccio) {
+  if (enTransicio || performance.now() - fiTransicio < ESPERA_DESPRES_TRANSICIO) return true;
+  const [minim, maxim] = limitsBloc(blocActual);
+  const y = window.scrollY;
+  if (direccio > 0 && y >= maxim - 1) {
+    const locucio = locucions[blocActual];
+    if (locucio && locucio.acabada && blocs[blocActual + 1]) anarA(blocActual + 1);
+    return true;
+  }
+  return direccio < 0 && y <= minim + 1;
+}
+
+window.addEventListener('wheel', (e) => {
+  if (e.deltaY !== 0 && gestAlLimit(Math.sign(e.deltaY))) e.preventDefault();
+}, { passive: false });
+
+function mantenirDinsDelBloc() {
+  if (enTransicio) return;
+  const [minim, maxim] = limitsBloc(blocActual);
+  const y = window.scrollY;
+  if (y < minim - 1 || y > maxim + 1) window.scrollTo(0, gsap.utils.clamp(minim, maxim, y));
+}
+window.addEventListener('scroll', mantenirDinsDelBloc);
+gsap.ticker.add(mantenirDinsDelBloc);
+
+// ---------- VÍDEO D'AVUI ----------
+const DESFASAMENT_MAXIM = 0.25; // s
+
+gsap.ticker.add(() => {
+  const i = blocActual;
+  if (enTransicio || !escenes[i]) return;
+  const video = blocs[i].querySelector('.video-fons');
+  const locucio = locucions[i];
+  if (!video || !video.duration || !locucio.duration()) return;
+
+  video.playbackRate = 1;
+  const sona = locucio.playing() && !modeManual && !enTransicio;
+  const alFinal = window.scrollY >= escenes[i].end - 2;
+
+  if (sona) {
+    const temps = Math.min(locucio.seek(), video.duration);
+    if (video.paused) video.play().catch(() => {});
+    if (Math.abs(video.currentTime - temps) > DESFASAMENT_MAXIM) video.currentTime = temps;
+  } else if (alFinal && !pausat && !enTransicio && (!modeManual || locucio.acabada)) {
+    if (video.paused && video.currentTime < video.duration - 0.05) video.play().catch(() => {});
+  } else {
+    if (!video.paused) video.pause();
+    if (alFinal && video.currentTime >= locucio.duration()) return;
+    const temps = Math.min(tempsDeLaPosicio(i, window.scrollY), video.duration);
+    if (!video.seeking && Math.abs(video.currentTime - temps) > 0.04) video.currentTime = temps;
+  }
+});
+
+// ---------- SECCIÓ FINAL ----------
+document.getElementById('btn-torna').addEventListener('click', () => anarA(0));
+
+// TODO: el formulari és de prova, encara no envia res
+document.getElementById('form-butlleti').addEventListener('submit', (e) => {
+  e.preventDefault();
+  document.getElementById('missatge-butlleti').textContent = 'Gràcies! (Formulari de prova: no s\'ha enviat cap dada.)';
+});

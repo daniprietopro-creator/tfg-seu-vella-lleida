@@ -4,40 +4,245 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Seu Vella de Lleida</title>
+  <meta name="author" content="Daniel Prieto Galindo">
+  <link rel="icon" href="media/img/favicon.svg" type="image/svg+xml">
+  <!-- img-comparison-slider (MIT): https://github.com/sneas/img-comparison-slider -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/img-comparison-slider@8.0.7/dist/styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/img-comparison-slider@8.0.7/dist/index.js"></script>
+  <!-- Tipografies: Google Fonts (SIL Open Font License) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500&family=Roboto+Serif:wght@500;600&family=Work+Sans:wght@400&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- Cada bloc indica les seves pistes: data-locucio, data-ambient i data-subtitols -->
+  <main>
+  <!-- 0. Pantalla inicial -->
   <section class="bloc" id="bloc-0">
-    <h1>0. Pantalla inicial</h1>
-    <button type="button" id="btn-comencar">Comença el viatge</button>
+    <!-- data-depth: com més alt, més es mou -->
+    <div class="paisatge" aria-hidden="true">
+      <div class="capa" data-depth="0.1">
+        <!-- Vídeo de Pixabay -->
+        <video src="media/img/IMG_0_INICI/1-LOOP-CEL-158384-816637349_tiny_2.mp4" muted loop autoplay playsinline></video>
+      </div>
+      <div class="capa" data-depth="0.3"><img src="media/img/IMG_0_INICI/2-seu-vella.webp" alt=""></div>
+      <div class="capa" data-depth="0.6"><img src="media/img/IMG_0_INICI/3-edificis.webp" alt=""></div>
+      <div class="capa" data-depth="1"><img src="media/img/IMG_0_INICI/4-arbres.webp" alt=""></div>
+    </div>
+    <div class="portada">
+      <div class="logotip">
+        <svg class="isotip" viewBox="0 0 145 98" aria-hidden="true"><path fill="currentColor" d="M93.6533 98H51.2998L49.7295 95H95.2236L93.6533 98ZM97.3184 91H47.6348L44.4941 85H100.459L97.3184 91ZM102.553 81H42.4004L36.6426 70H108.311L102.553 81ZM110.404 66H34.5488L22.5088 43H122.444L110.404 66ZM124.538 39H20.415L0 0H144.953L124.538 39Z" /></svg>
+        <div>
+          <h1>La Seu Vella de Lleida</h1>
+          <p class="lema">Un viatge en el temps</p>
+        </div>
+      </div>
+      <button type="button" id="btn-comencar" class="btn-principal btn-comencar">Comença l'experiència <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-music icona" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M9 17v-13h10v13" /><path d="M9 8h10" /></svg></button>
+    </div>
   </section>
-  <section class="bloc" id="bloc-1" data-locucio="media/audio/1_AVUI_LOCUCIO.mp3" data-ambient="media/audio/1_AVUI_AMBIENT.mp3" data-subtitols="media/subtitols/1_AVUI_SUBTITOLS.vtt">
-    <video class="video-fons" src="media/video/1-AVUI-VIDEO.mp4" muted loop playsinline aria-hidden="true"></video>
-    <h2>1. Avui</h2>
-  </section>
-  <section class="bloc" id="bloc-2" data-locucio="media/audio/2_RECUPERACIO_LOCUCIO.mp3" data-ambient="media/audio/2_RECUPERACIO_AMBIENT.mp3" data-subtitols="media/subtitols/2_RECUPERACIO_SUBTITOLS.vtt"><h2>2. Recuperació</h2></section>
-  <section class="bloc" id="bloc-3" data-locucio="media/audio/3_ABANDONAMENT_LOCUCIO.mp3" data-ambient="media/audio/3_ABANDONAMENT_AMBIENT.mp3" data-subtitols="media/subtitols/3_ABANDONAMENT_SUBTITOLS.vtt"><h2>3. Abandonament</h2></section>
-  <section class="bloc" id="bloc-4" data-locucio="media/audio/4_CASERNA_LOCUCIO.mp3" data-ambient="media/audio/4_CASERNA_AMBIENT.mp3" data-subtitols="media/subtitols/4_CASERNA_SUBTITOLS.vtt"><h2>4. Caserna militar</h2></section>
-  <section class="bloc" id="bloc-5" data-locucio="media/audio/5_CATEDRAL_LOCUCIO.mp3" data-ambient="media/audio/5_CATEDRAL_AMBIENT.mp3" data-subtitols="media/subtitols/5_CATEDRAL_SUBTITOLS.vtt"><h2>5. Catedral</h2></section>
-  <section class="bloc" id="bloc-6" data-locucio="media/audio/6_ORIGENS_LOCUCIO.mp3" data-ambient="media/audio/6_ORIGENS_AMBIENT.mp3" data-subtitols="media/subtitols/6_ORIGENS_SUBTITOLS.vtt"><h2>6. Orígens</h2></section>
-  <section class="bloc" id="bloc-7"><h2>7. Viu la Seu Vella de Lleida</h2></section>
 
+  <!-- 1. Avui -->
+  <section class="bloc" id="bloc-1" data-locucio="media/audio/1_AVUI_LOCUCIO.mp3" data-ambient="media/audio/1_AVUI_AMBIENT.mp3" data-subtitols="media/subtitols/1_AVUI_SUBTITOLS.vtt">
+    <video class="video-fons" src="media/video/1-AVUI-VIDEO.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+    <h2>Avui</h2>
+  </section>
+
+  <!-- 2. Recuperació -->
+  <section class="bloc" id="bloc-2" data-locucio="media/audio/2_RECUPERACIO_LOCUCIO.mp3" data-ambient="media/audio/2_RECUPERACIO_AMBIENT.mp3" data-subtitols="media/subtitols/2_RECUPERACIO_SUBTITOLS.vtt">
+    <h2>Recuperació</h2>
+    <p class="periode">1948–avui</p>
+    <!-- first = avui, second = arxiu -->
+    <div class="escenari">
+      <div class="carril">
+        <figure class="comparador">
+          <img-comparison-slider keyboard="disabled" tabindex="-1">
+            <img slot="first" src="media/img/IMG_2_RECUPERACIO/01-ara.jpg" alt="Porta dels Apòstols de la Seu Vella avui, restaurada i amb reixes">
+            <img slot="second" src="media/img/IMG_2_RECUPERACIO/01-abans.jpg" alt="Porta dels Apòstols en una postal antiga, amb les arquivoltes malmeses i una porta petita oberta al mur que la tapa">
+          </img-comparison-slider>
+        </figure>
+        <figure class="comparador">
+          <img-comparison-slider keyboard="disabled" tabindex="-1">
+            <img slot="first" src="media/img/IMG_2_RECUPERACIO/02-ara.jpg" alt="Claustre de la Seu Vella avui, amb els finestrals gòtics oberts">
+            <img slot="second" src="media/img/IMG_2_RECUPERACIO/02-abans.jpg" alt="Claustre de la Seu Vella en una postal antiga, amb els arcs tapiats i finestres petites, i dos soldats al pati">
+          </img-comparison-slider>
+        </figure>
+        <figure class="comparador">
+          <img-comparison-slider keyboard="disabled" tabindex="-1">
+            <img slot="first" src="media/img/IMG_2_RECUPERACIO/03-ara.jpg" alt="Exterior de la Seu Vella avui, amb el campanar, entre vegetació">
+            <img slot="second" src="media/img/IMG_2_RECUPERACIO/03-abans.jpg" alt="Exterior de la Seu Vella en una postal antiga, amb el campanar i construccions militars adossades">
+          </img-comparison-slider>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Abandonament -->
+  <section class="bloc" id="bloc-3" data-locucio="media/audio/3_ABANDONAMENT_LOCUCIO.mp3" data-ambient="media/audio/3_ABANDONAMENT_AMBIENT.mp3" data-subtitols="media/subtitols/3_ABANDONAMENT_SUBTITOLS.vtt">
+    <h2>Abandonament</h2>
+    <p class="periode">1918–1948</p>
+    <!-- TODO: fotos d'arxiu de l'IEI -->
+    <div class="profunditat">
+      <figure class="foto-carrusel"><img src="media/img/IMG_3_ABANDONAMENT/1-seu_vella_porta_lleo-137.jpg" alt="La Seu Vella vista des de la Porta del Lleó (foto d'arxiu)"></figure>
+      <figure class="foto-carrusel"><img src="media/img/IMG_3_ABANDONAMENT/2-porta_lateral-374.jpg" alt="Porta lateral de la Seu Vella (foto d'arxiu)"></figure>
+      <figure class="foto-carrusel"><img src="media/img/IMG_3_ABANDONAMENT/3-sn1.jpg" alt="[PENDENT: descripció de la foto d'arxiu]"></figure>
+      <figure class="foto-carrusel"><img src="media/img/IMG_3_ABANDONAMENT/4-interior-degradat-348.jpg" alt="Interior degradat de la Seu Vella (foto d'arxiu)"></figure>
+    </div>
+    <div class="llum-sirena"></div>
+  </section>
+
+  <!-- 4. Caserna militar -->
+  <section class="bloc amb-vinyeta" id="bloc-4" data-locucio="media/audio/4_CASERNA_LOCUCIO.mp3" data-ambient="media/audio/4_CASERNA_AMBIENT.mp3" data-subtitols="media/subtitols/4_CASERNA_SUBTITOLS.vtt">
+    <h2>Caserna militar</h2>
+    <p class="periode">1707–1918</p>
+    <!-- TODO: fotos d'arxiu de l'IEI -->
+    <div class="caserna">
+      <div class="taula">
+        <figure class="foto-pila" tabindex="0" role="button" aria-label="Amplia la foto: Porta tancada de la Seu Vella"><img src="media/img/IMG_4_CASERNA/1-134.jpg" alt="Porta tancada de la Seu Vella"></figure>
+        <figure class="foto-pila" tabindex="0" role="button" aria-label="Amplia la foto: Forats de les bigues dels pisos de la tropa a la nau"><img src="media/img/IMG_4_CASERNA/2-251.jpg" alt="Forats de les bigues dels pisos de la tropa a la nau"></figure>
+        <figure class="foto-pila" tabindex="0" role="button" aria-label="Amplia la foto: La Catedral Nova, amb la Seu Vella al fons"><img src="media/img/IMG_4_CASERNA/3-170.jpg" alt="La Catedral Nova, amb la Seu Vella al fons"></figure>
+        <figure class="foto-pila" tabindex="0" role="button" aria-label="Amplia la foto: Capitell esculpit de la Seu Vella"><img src="media/img/IMG_4_CASERNA/4-136.jpg" alt="Capitell esculpit de la Seu Vella"></figure>
+      </div>
+      <p class="indicacio-caserna">Arrossega les fotos per moure-les i fes-hi clic per ampliar-les</p>
+    </div>
+  </section>
+
+  <!-- 5. Catedral -->
+  <section class="bloc amb-vinyeta" id="bloc-5" data-locucio="media/audio/5_CATEDRAL_LOCUCIO.mp3" data-ambient="media/audio/5_CATEDRAL_AMBIENT.mp3" data-subtitols="media/subtitols/5_CATEDRAL_SUBTITOLS.vtt">
+    <h2>Catedral</h2>
+    <p class="periode">1203–1707</p>
+    <div class="relat">
+      <img class="foto-relat" src="media/img/IMG_5_CATEDRAL/0-01_porta_exterior.jpg" alt="Portada gòtica amb reixa, amb el claustre al fons">
+      <img class="foto-relat" src="media/img/IMG_5_CATEDRAL/0-02_passadis_claustre.jpg" alt="Galeria del claustre amb un gran finestral gòtic">
+      <img class="foto-relat" src="media/img/IMG_5_CATEDRAL/0-03_porta_claustre.jpg" alt="Portada romànica amb arquivoltes esculpides">
+      <img class="foto-relat" src="media/img/IMG_5_CATEDRAL/0-04_porta.jpg" alt="Porta gòtica a l'interior, envoltada de pintures murals">
+    </div>
+    <div class="columnes">
+      <div class="files-columnes">
+        <figure class="columna" tabindex="0">
+          <img src="media/img/IMG_5_CATEDRAL/4_nau.jpg" alt="Nau de la Seu Vella, pla general">
+          <img src="media/img/IMG_5_CATEDRAL/4_nau-2.jpg" alt="Voltes de creueria de la nau i capitell esculpit">
+          <figcaption>Nau</figcaption>
+        </figure>
+        <figure class="columna" tabindex="0">
+          <img src="media/img/IMG_5_CATEDRAL/4_claustre.jpg" alt="Claustre de la Seu Vella, pla general">
+          <img src="media/img/IMG_5_CATEDRAL/4_claustre-2.jpg" alt="Finestrals gòtics del claustre, cadascun amb una traceria diferent">
+          <figcaption>Claustre</figcaption>
+        </figure>
+        <figure class="columna" tabindex="0">
+          <img src="media/img/IMG_5_CATEDRAL/4_campanar.jpg" alt="Campanar de la Seu Vella, pla general">
+          <img src="media/img/IMG_5_CATEDRAL/4_campanar-2.jpg" alt="Part alta del campanar octogonal, amb el rellotge i les agulles">
+          <figcaption>Campanar</figcaption>
+        </figure>
+      </div>
+      <p class="indicacio">Passa el ratolí per explorar</p>
+    </div>
+  </section>
+
+  <!-- 6. Orígens -->
+  <section class="bloc" id="bloc-6" data-locucio="media/audio/6_ORIGENS_LOCUCIO.mp3" data-ambient="media/audio/6_ORIGENS_AMBIENT.mp3" data-subtitols="media/subtitols/6_ORIGENS_SUBTITOLS.vtt">
+    <h2>Orígens</h2>
+    <p class="periode">Iltirta–1203</p>
+    <!-- TODO: imatges 1 i 4 -->
+    <div class="origens">
+      <div class="columna-origens">
+        <figure class="imatge-origens"><img src="media/img/IMG_6_ORIGENS/1-.jpg" alt="El turó vist des del Segre, amb restes de la Suda"></figure>
+        <figure class="imatge-origens"><img src="media/img/IMG_6_ORIGENS/2-origens.jpg" alt="Pintures murals medievals deteriorades, amb figures amb nimbe sota arcs"></figure>
+        <figure class="imatge-origens"><img src="media/img/IMG_6_ORIGENS/3-pedra_erosionada.jpg" alt="Carreus de pedra erosionada"></figure>
+        <figure class="imatge-origens"><img src="media/img/IMG_6_ORIGENS/4-.jpg" alt="La Seu Vella vista des del riu, a l'alba"></figure>
+      </div>
+      <div class="llanterna"></div>
+      <div class="pols" id="pols-origens"></div>
+    </div>
+  </section>
+
+  <!-- 7. Secció final -->
+  <section class="bloc" id="bloc-7" data-ambient="media/audio/6_ORIGENS_AMBIENT.mp3">
+    <h2>Viu la Seu Vella</h2>
+    <div class="final">
+      <section class="targeta">
+        <h3>Visita-la</h3>
+        <p>Turó de la Seu Vella, Lleida.</p>
+        <!-- TODO: mapa i horaris -->
+        <a class="btn-principal" href="https://www.google.com/maps/search/?api=1&amp;query=Seu+Vella+de+Lleida" target="_blank" rel="noopener">Mapa <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-arrow-up-right icona" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M17 7l-10 10" /><path d="M8 7l9 0l0 9" /></svg></a>
+      </section>
+      <section class="targeta">
+        <h3>Butlletí</h3>
+        <p>Rep les novetats i les activitats de la Seu Vella.</p>
+        <form id="form-butlleti">
+          <label class="nomes-lector" for="correu">Correu electrònic</label>
+          <input type="email" id="correu" name="correu" placeholder="Correu electrònic" required>
+          <button type="submit" class="btn-principal">Subscriu-m'hi</button>
+        </form>
+        <p id="missatge-butlleti" role="status"></p>
+      </section>
+      <section class="targeta">
+        <h3>Entrades</h3>
+        <p>Consulta horaris i preus i compra les entrades.</p>
+        <a class="btn-principal" href="https://www.turoseuvella.cat/ca/serveis-i-horaris/tarifes-1" target="_blank" rel="noopener">Compra entrades <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-arrow-up-right icona" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M17 7l-10 10" /><path d="M8 7l9 0l0 9" /></svg></a>
+      </section>
+    </div>
+    <button type="button" class="btn-secundari" id="btn-torna"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-arrow-up icona" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 5l0 14" /><path d="M18 11l-6 -6" /><path d="M6 11l6 -6" /></svg> Torna a començar</button>
+  </section>
+  </main>
+
+  <!-- Logotip petit -->
+  <button type="button" class="logotip-fix" aria-label="La Seu Vella de Lleida. Un viatge en el temps. Torna a l'inici">
+    <svg class="isotip" viewBox="0 0 145 98" aria-hidden="true"><path fill="currentColor" d="M93.6533 98H51.2998L49.7295 95H95.2236L93.6533 98ZM97.3184 91H47.6348L44.4941 85H100.459L97.3184 91ZM102.553 81H42.4004L36.6426 70H108.311L102.553 81ZM110.404 66H34.5488L22.5088 43H122.444L110.404 66ZM124.538 39H20.415L0 0H144.953L124.538 39Z" /></svg>
+    <span class="text-logotip">
+      <span class="nom">La Seu Vella de Lleida</span>
+      <span class="lema">Un viatge en el temps</span>
+    </span>
+  </button>
   <div class="subtitols" aria-live="polite" hidden></div>
 
+  <!-- Controls. Icones: Tabler Icons (MIT): https://tabler.io/icons -->
   <nav class="controls" aria-label="Controls de l'experiència">
-    <button type="button" id="btn-so">Silencia el so</button>
-    <button type="button" id="btn-subtitols">Amaga els subtítols</button>
-    <button type="button" id="btn-amunt" aria-label="Bloc anterior">↑</button>
-    <ol class="punts"></ol>
-    <button type="button" id="btn-avall" aria-label="Bloc següent">↓</button>
+    <button type="button" id="btn-pausa" aria-label="Pausa" aria-pressed="false">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-player-pause icona icona-normal" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M6 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12" /><path d="M14 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12" /></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-player-play icona icona-premut" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 4v16l13 -8l-13 -8" /></svg>
+    </button>
+    <button type="button" id="btn-so" aria-label="Silencia el so" aria-pressed="false">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-music icona icona-normal" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M9 17v-13h10v13" /><path d="M9 8h10" /></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-music-off icona icona-premut" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M14.42 14.45a3 3 0 1 0 4.138 4.119" /><path d="M9 17v-8m0 -4v-1h10v11" /><path d="M12 8h7" /><path d="M3 3l18 18" /></svg>
+    </button>
+    <button type="button" id="btn-subtitols" aria-label="Subtítols" aria-pressed="true">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-subtitles icona icona-premut" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 5a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3l12 0" /><path d="M7 15h5" /><path d="M15 15h2" /><path d="M17 12h-3" /><path d="M11 12h-1" /></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-subtitles-off icona icona-normal" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 5h9a3 3 0 0 1 3 3v8a3 3 0 0 1 -.13 .874m-2.006 2a3 3 0 0 1 -.864 .126h-12a3 3 0 0 1 -3 -3v-8c0 -1.35 .893 -2.493 2.12 -2.869" /><path d="M7 15h5" /><path d="M17 12h-1" /><path d="M12 12h-2" /><path d="M3 3l18 18" /></svg>
+    </button>
+    <button type="button" id="btn-amunt" aria-label="Bloc anterior" disabled>
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-up icona" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M6 15l6 -6l6 6" /></svg>
+    </button>
+    <ol class="punts">
+      <li><button type="button" aria-label="Anar a la pantalla inicial" aria-current="true"></button></li>
+      <li><button type="button" aria-label="Anar a Avui" aria-current="false"></button></li>
+      <li><button type="button" aria-label="Anar a Recuperació" aria-current="false"></button></li>
+      <li><button type="button" aria-label="Anar a Abandonament" aria-current="false"></button></li>
+      <li><button type="button" aria-label="Anar a Caserna militar" aria-current="false"></button></li>
+      <li><button type="button" aria-label="Anar a Catedral" aria-current="false"></button></li>
+      <li><button type="button" aria-label="Anar a Orígens" aria-current="false"></button></li>
+      <li><button type="button" aria-label="Anar a Viu la Seu Vella" aria-current="false"></button></li>
+    </ol>
+    <button type="button" id="btn-avall" aria-label="Bloc següent">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-down icona" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M6 9l6 6l6 -6" /></svg>
+    </button>
   </nav>
 
-  <!-- Llibreries: GSAP + ScrollTrigger + ScrollToPlugin (https://gsap.com) i Howler.js (https://howlerjs.com) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+  <!-- GSAP (https://gsap.com) i Howler.js (https://howlerjs.com) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollToPlugin.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/Draggable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/InertiaPlugin.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js"></script>
+  <!-- particles.js (MIT): https://github.com/VincentGarreau/particles.js -->
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
   <script src="js/main.js"></script>
+  <!-- Escenes -->
+  <script src="js/escenes/inici.js"></script>
+  <script src="js/escenes/recuperacio.js"></script>
+  <script src="js/escenes/abandonament.js"></script>
+  <script src="js/escenes/caserna.js"></script>
+  <script src="js/escenes/catedral.js"></script>
+  <script src="js/escenes/origens.js"></script>
 </body>
 </html>

@@ -1,17 +1,28 @@
+/* Colors: #111111, #23221E, daurat #D4AF37 i #F2D77E */
 body {
   margin: 0;
-  font-family: sans-serif;
+  background-color: #111111;
+  font-family: "Work Sans", sans-serif;
 }
 
-/* Cada bloc ocupa tota l'alçada de la pantalla */
+/* Els botons i els camps no hereten la lletra */
+button,
+input {
+  font: inherit;
+}
+
+/* ---------- BLOCS ---------- */
 .bloc {
   position: relative;
   height: 100vh;
   overflow: hidden;
   color: #ffffff;
+  background-color: #111111;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
-/* Vídeo de fons a pantalla completa (bloc 0) */
+/* Vídeo de fons d'Avui */
 .video-fons {
   position: absolute;
   inset: 0;
@@ -20,61 +31,266 @@ body {
   object-fit: cover;
 }
 
-.bloc h1,
+/* Títol de cada bloc, a dalt a l'esquerra */
 .bloc h2 {
   position: relative;
   box-sizing: border-box;
-  max-width: 1440px;
-  margin: 0 auto;
+  margin: 0;
   padding: 40px;
+  font-family: "Roboto Serif", serif;
+  font-size: 48px;
+  font-weight: 500;
+}
+
+/* A les escenes, el títol l'ensenya el JavaScript */
+.bloc[data-locucio] h2 {
+  z-index: 5;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8), 0 4px 40px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.periode {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  margin: 0;
+  padding: 40px;
+  font-family: "Roboto Serif", serif;
+  font-size: 48px;
+  font-weight: 600;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8), 0 4px 40px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- PANTALLA INICIAL ---------- */
+/* Paisatge per capes (pen «Parallax» de GreenSock: https://codepen.io/GreenSock/pen/OJyPmgX) */
+.paisatge,
+.capa {
+  position: absolute;
+  inset: 0;
+}
+
+.capa img,
+.capa video {
+  position: absolute;
+  inset: -3%; /* més grans perquè no es vegin les vores en moure-les */
+  width: 106%;
+  height: 106%;
+  object-fit: cover;
+}
+
+/* Logotip a la dreta, per no tapar el campanar */
+.portada {
+  position: absolute;
+  top: 48px;
+  right: 120px;
+  z-index: 1;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7), 0 2px 24px rgba(0, 0, 0, 0.6);
+}
+
+/* Mides en em: només cal canviar el font-size */
+.logotip {
+  display: flex;
+  align-items: center;
+  gap: 0.36em;
+  margin-bottom: 16px;
   font-size: 48px;
 }
 
-/* Alineat amb el títol, dins la columna de 1440 px */
-#btn-comencar {
-  position: relative;
-  display: block;
-  margin-left: max(40px, calc((100% - 1440px) / 2 + 40px));
+.isotip {
+  flex: none;
+  height: 1.75em;
+  color: #D4AF37;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7)) drop-shadow(0 2px 16px rgba(0, 0, 0, 0.5));
 }
 
-#bloc-0 { background-color: #c0392b; }
-#bloc-1 { background-color: #e67e22; color: #1a1a1a; }
-#bloc-2 { background-color: #f1c40f; color: #1a1a1a; }
-#bloc-3 { background-color: #27ae60; color: #1a1a1a; }
-#bloc-4 { background-color: #16a085; color: #1a1a1a; }
-#bloc-5 { background-color: #2980b9; }
-#bloc-6 { background-color: #8e44ad; }
-#bloc-7 { background-color: #2c3e50; }
+#bloc-0 .logotip h1 {
+  margin: 0;
+  padding: 0;
+  font-family: "Roboto Serif", serif;
+  font-size: 1em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
 
+.lema {
+  margin: 0.14em 0 0;
+  font-family: "Red Hat Display", sans-serif;
+  font-size: 0.672em; /* 43 / 64 */
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #D4AF37;
+}
+
+/* Logotip petit, amagat a la portada */
+.logotip-fix {
+  position: fixed;
+  top: 40px;
+  right: 40px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.36em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ffffff;
+  font-family: "Roboto Serif", serif;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7), 0 2px 16px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 600ms ease, visibility 600ms;
+}
+
+.logotip-fix.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.logotip-fix .text-logotip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+}
+
+.logotip-fix .lema {
+  display: block;
+}
+
+/* Foto de Pixabay */
+#bloc-2 {
+  background-image: url("../media/img/IMG_2_RECUPERACIO/BG_RECUPERACIO_652234-framework-3328433_1920.jpg");
+  background-size: cover;
+}
+
+/* Foto pròpia amb textura de Pixabay */
+#bloc-3 {
+  background-image: url("../media/img/IMG_3_ABANDONAMENT/BG_ABANDONAMENT.jpg");
+  background-size: cover;
+}
+
+#bloc-5 {
+  background-image: url("../media/img/IMG_5_CATEDRAL/BG_CATEDRAL.jpg");
+  background-size: cover;
+}
+
+#bloc-7 {
+  background-image: url("../media/img/IMG_7_VIU_LA_SEU_VELLA/BG_VIU_LA_SEU_VELLA.jpg");
+  background-size: cover;
+}
+
+/* ---------- CONTROLS ---------- */
 .controls {
+  --daurat: #D4AF37;
+  --daurat-clar: #F2D77E;
   position: fixed;
   top: 50%;
   right: 20px;
+  z-index: 10;
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 6px;
+  border-radius: 999px;
+  background-color: #23221E;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 600ms ease, visibility 600ms;
 }
 
+.controls.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--daurat);
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+.controls button:hover {
+  color: var(--daurat-clar);
+}
+
+.controls button:disabled {
+  opacity: 0.3;
+  color: var(--daurat);
+  cursor: default;
+}
+
+.controls button:focus-visible {
+  outline: 2px solid var(--daurat-clar);
+  outline-offset: -2px;
+}
+
+.icona {
+  width: 28px;
+  height: 28px;
+}
+
+/* Botons de dos estats */
+.controls button[aria-pressed="false"] .icona-premut,
+.controls button[aria-pressed="true"] .icona-normal {
+  display: none;
+}
+
+/* Punts de navegació */
 .punts {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin: 0;
+  align-items: center;
+  margin: 4px 0;
   padding: 0;
   list-style: none;
 }
 
-.punts button {
-  width: 100%;
+.controls .punts button {
+  width: 44px;
+  height: 26px;
+  border-radius: 0;
 }
 
-.punts button[aria-current="true"] {
-  background-color: #000000;
-  color: #ffffff;
+.punts button::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  transition: height 300ms ease, background-color 300ms ease;
 }
 
-/* Subtítols: caixa d'alt contrast a la part inferior */
+.controls .punts button[aria-current="true"] {
+  height: 44px;
+}
+
+.punts button[aria-current="true"]::before {
+  height: 32px;
+  background-color: currentColor;
+}
+
+/* Subtítols */
 .subtitols {
   position: fixed;
   bottom: 40px;
@@ -82,9 +298,488 @@ body {
   transform: translateX(-50%);
   max-width: 900px;
   padding: 12px 20px;
-  background-color: rgba(0, 0, 0, 0.8);
+  background-color: #23221E;
   color: #ffffff;
+  font-family: "Roboto Serif", serif;
+  font-weight: 500;
   font-size: 24px;
   text-align: center;
   white-space: pre-line;
+}
+
+/* ---------- BOTONS ---------- */
+/* Botó principal */
+.btn-principal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px;
+  border: 0;
+  border-radius: 999px;
+  background-color: #D4AF37;
+  color: #111111;
+  font-size: 20px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+
+.btn-principal:hover {
+  background-color: #F2D77E;
+}
+
+.btn-principal:focus-visible {
+  outline: 2px solid #F2D77E;
+  outline-offset: 4px;
+}
+
+.btn-principal .icona {
+  width: 24px;
+  height: 24px;
+}
+
+/* Alineat amb el text del logotip */
+.btn-comencar {
+  margin-top: 26px;
+  margin-left: calc(48px * (1.75 * 145 / 98 + 0.36));
+  text-shadow: none;
+}
+
+/* Botó del bloc següent */
+.btn-seguent {
+  position: absolute;
+  z-index: 2;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: apareix 600ms ease-out;
+}
+
+.btn-seguent[hidden] {
+  display: none;
+}
+
+@keyframes apareix {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 20px);
+  }
+}
+
+/* ---------- RECUPERACIÓ ---------- */
+.escenari {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.carril {
+  display: flex;
+  gap: 4vw;
+  padding-left: 22.5vw; /* (100 - 55) / 2 */
+}
+
+.comparador {
+  flex: 0 0 55vw;
+  margin: 0;
+}
+
+.comparador img-comparison-slider {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+}
+
+.comparador img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- ABANDONAMENT ---------- */
+.profunditat {
+  position: absolute;
+  inset: 0;
+  perspective: 1000px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.foto-carrusel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 56vw;
+  margin: 0;
+}
+
+.foto-carrusel img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* Llum de la sirena */
+.llum-sirena {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(200, 0, 0, 0.4);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Vinyeta */
+.amb-vinyeta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, 1) 100%);
+  pointer-events: none;
+}
+
+/* ---------- CASERNA MILITAR ---------- */
+.caserna {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Imatge generada amb IA (ChatGPT) */
+.taula {
+  position: absolute;
+  inset: 0;
+  background-color: #3a2c20;
+  background-image: url("../media/img/IMG_4_CASERNA/BG_caserna.png");
+  background-size: cover;
+  background-position: center;
+}
+
+.foto-pila {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26vw;
+  margin: 0;
+  padding: 8px;
+  pointer-events: auto;
+  cursor: grab;
+  background-color: #ffffff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.foto-pila img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.indicacio-caserna {
+  position: absolute;
+  bottom: 144px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background-color: rgba(35, 34, 30, 0.85);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* ---------- CATEDRAL ---------- */
+.relat {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.foto-relat {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+/* Columnes (Expanding Cards, Brad Traversy, MIT): https://github.com/bradtraversy/50projects50days */
+.columnes {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background-color: #111111;
+  background-image: url("../media/img/IMG_5_CATEDRAL/BG_CATEDRAL.jpg");
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.files-columnes {
+  display: flex;
+  gap: 16px;
+  width: 76vw;
+  height: 68vh;
+}
+
+.columna {
+  position: relative;
+  flex: 1;
+  margin: 0;
+  overflow: hidden;
+  cursor: pointer;
+  transition: flex 700ms ease;
+}
+
+.columna:hover,
+.columna:focus {
+  flex: 4;
+}
+
+.columna img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.columna img + img {
+  opacity: 0;
+}
+
+.columna figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 40px 20px 16px;
+  font-family: "Roboto Serif", serif;
+  font-size: 24px;
+  font-weight: 500;
+  color: #ffffff;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+}
+
+.indicacio {
+  margin: 0;
+  font-size: 16px;
+  color: #ffffff;
+  opacity: 0.8;
+}
+
+/* ---------- ORÍGENS ---------- */
+.origens {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: #000000;
+  cursor: none;
+}
+
+.columna-origens {
+  position: absolute;
+  top: 15vh;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2vh;
+}
+
+.imatge-origens {
+  position: relative;
+  height: 70vh;
+  margin: 0;
+}
+
+.imatge-origens img {
+  display: block;
+  height: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+/* Llanterna (Tommy Hodgins, MIT): https://codepen.io/tomhodgins/pen/oBWMvv */
+.llanterna {
+  --x: 50%;
+  --y: 50%;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 140px at var(--x) var(--y),
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.5) 70%,
+    rgba(0, 0, 0, 0.83) 100%
+  );
+}
+
+.pols {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ---------- SECCIÓ FINAL ---------- */
+/* Si les targetes no hi caben en una fila, el bloc es fa més alt que la pantalla */
+#bloc-7 {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 56px;
+  height: auto;
+  min-height: 100vh;
+  padding: 120px 0 80px;
+}
+
+#bloc-7 h2 {
+  max-width: none;
+  padding: 0 40px;
+  font-size: 64px;
+  text-align: center;
+}
+
+/* Totes les targetes fan el mateix; si no hi caben, la que sobra passa a baix */
+.final {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  grid-auto-rows: 1fr;
+  justify-items: center;
+  gap: 32px;
+  width: 100%;
+  max-width: 1440px;
+  padding: 0 96px; /* lloc per a la barra de controls */
+}
+
+.targeta {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 32px 24px;
+  border: 1px solid #D4AF37;
+  border-radius: 12px;
+  background-color: #23221E;
+  font-size: 18px;
+  font-weight: 400;
+  text-align: center;
+}
+
+.targeta h3 {
+  margin: 0;
+  font-family: "Roboto Serif", serif;
+  font-size: 32px;
+  font-weight: 500;
+  color: #D4AF37;
+}
+
+.targeta p {
+  margin: 0;
+}
+
+.targeta a {
+  text-decoration: none;
+}
+
+.targeta .btn-principal {
+  white-space: nowrap;
+}
+
+.targeta form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.targeta input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  background-color: #111111;
+  color: #ffffff;
+}
+
+.targeta input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.targeta input:focus-visible {
+  outline: 2px solid #F2D77E;
+  outline-offset: 2px;
+}
+
+#missatge-butlleti:empty {
+  display: none;
+}
+
+/* Botó secundari */
+.btn-secundari {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 24px;
+  border: 1px solid #D4AF37;
+  border-radius: 999px;
+  background-color: transparent;
+  color: #ffffff;
+  font-size: 20px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+
+.btn-secundari:hover {
+  background-color: rgba(212, 175, 55, 0.15);
+}
+
+.btn-secundari:focus-visible {
+  outline: 2px solid #F2D77E;
+  outline-offset: 4px;
+}
+
+.btn-secundari .icona {
+  width: 24px;
+  height: 24px;
+}
+
+/* Només per al lector de pantalla */
+.nomes-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
