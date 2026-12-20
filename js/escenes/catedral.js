@@ -7,7 +7,6 @@ const columnes = gsap.utils.toArray('.columna', blocCatedral);
 
 // ---------- 1. FOTOS DE LA LOCUCIÓ ----------
 // En segons de la locució
-const DURADA_LOCUCIO_CATEDRAL = 35.4;
 const ENTRADES_FOTOS = [0, 5, 10, 15];
 const INICI_COLUMNES = 20;
 const DURADA_FOS = 0.8;
@@ -24,7 +23,8 @@ fotosRelat.forEach((foto, k) => {
 });
 
 animacioCatedral.to(capaColumnes, { autoAlpha: 1, duration: 1 }, INICI_COLUMNES);
-animacioCatedral.set({}, {}, DURADA_LOCUCIO_CATEDRAL);
+// L'animació dura el mateix que la locució
+ambDurada(5, (durada) => animacioCatedral.set({}, {}, durada));
 animacionsEscena[5] = animacioCatedral;
 
 // ---------- 2. COLUMNES: ALTERNAR LES DUES FOTOS ----------

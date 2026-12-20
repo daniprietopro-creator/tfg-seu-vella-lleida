@@ -34,6 +34,13 @@ const pistes = blocs.map((bloc, i) => {
   return llista;
 });
 
+// Executa fes(durada) quan ja se sap quant dura la locució del bloc i
+function ambDurada(i, fes) {
+  const locucio = locucions[i];
+  if (locucio.state() === 'loaded') fes(locucio.duration());
+  else locucio.once('load', () => fes(locucio.duration()));
+}
+
 // So de Pixabay
 const VOLUM_WHOOSH = 0.7;
 const whoosh = new Howl({ src: ['media/audio/SFX_TRANSICIO_WHOOSH.mp3'], html5: true, volume: VOLUM_WHOOSH });
@@ -471,7 +478,25 @@ gsap.ticker.add(() => {
 // ---------- SECCIÓ FINAL ----------
 document.getElementById('btn-torna').addEventListener('click', () => anarA(0));
 
-// TODO: el formulari és de prova, encara no envia res
+// ---------- CRÈDITS ----------
+// Adaptat de https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog
+const credits = document.getElementById('credits');
+document.getElementById('btn-credits').addEventListener('click', () => {
+  credits.showModal();
+  credits.scrollTop = 0;
+});
+document.getElementById('btn-tancar').addEventListener('click', () => credits.close());
+// Un clic a fora també la tanca
+credits.addEventListener('click', (e) => {
+  if (e.target === credits) credits.close();
+});
+// L'scroll i les tecles de la finestra no arriben a la pàgina
+['wheel', 'touchstart', 'touchmove', 'keydown'].forEach((gest) => {
+  credits.addEventListener(gest, (e) => e.stopPropagation(), { passive: true });
+});
+
+// ---------- BUTLLETÍ ----------
+// Formulari de prova: no tenim accés al butlletí oficial del Turó
 document.getElementById('form-butlleti').addEventListener('submit', (e) => {
   e.preventDefault();
   document.getElementById('missatge-butlleti').textContent = 'Gràcies! (Formulari de prova: no s\'ha enviat cap dada.)';

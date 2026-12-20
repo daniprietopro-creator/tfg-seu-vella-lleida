@@ -11,9 +11,7 @@ const AVANC_ENTRADA = 0.2;
 const INICI_SORTIDA = 0.75;
 const DURADA_SORTIDA = 0.6;
 
-const ROTACIONS = [-4, 5, -6, 3]; // graus
-const LLUMINOSITAT = [1, 0.85, 0.7, 0.55];
-const SATURACIO = [1, 0.75, 0.5, 0.3];
+const ROTACIONS = [-4, 5, -6, 3, -3]; // graus
 
 const filtre = (llum, color, desenfoc) => `brightness(${llum}) saturate(${color}) blur(${desenfoc}px)`;
 
@@ -25,7 +23,7 @@ fotosCarrusel.forEach((foto, k) => {
     x: '70vw',
     z: 250,
     rotation: ROTACIONS[k] + 6,
-    filter: filtre(LLUMINOSITAT[k], SATURACIO[k], 0),
+    filter: filtre(1, 1, 0),
   });
   const iniciEntrada = Math.max(0, k - AVANC_ENTRADA);
   animacioAbandonament
@@ -40,7 +38,7 @@ fotosCarrusel.forEach((foto, k) => {
       x: '-45vw',
       z: -700,
       rotation: ROTACIONS[k] * 1.5,
-      filter: filtre(LLUMINOSITAT[k] * 0.35, SATURACIO[k] * 0.3, 4),
+      filter: filtre(0.35, 0.3, 4),
       duration: DURADA_SORTIDA,
       ease: 'power2.in',
     }, k + INICI_SORTIDA);
@@ -50,22 +48,24 @@ const nombreFotos = fotosCarrusel.length;
 const TRAMS_TOTALS = nombreFotos + TRAM_FINAL;
 animacioAbandonament.set({}, {}, TRAMS_TOTALS);
 
+animacionsEscena[3] = animacioAbandonament;
+
 // Llum de la sirena a «Després arriba la guerra»
-// TODO: llegir la durada de l'àudio en lloc d'escriure-la
-const DURADA_LOCUCIO_ABANDONAMENT = 37.4; // s
-const segonsATrams = (segons) => segons / DURADA_LOCUCIO_ABANDONAMENT * TRAMS_TOTALS;
 const INICI_SIRENA = 25.4; // s
 const PULS_SIRENA = 1.2; // s
 const PULSOS_SIRENA = 5;
 
-animacioAbandonament.to(llumSirena, {
-  opacity: 1,
-  duration: segonsATrams(PULS_SIRENA),
-  ease: 'sine.inOut',
-  repeat: PULSOS_SIRENA * 2 - 1,
-  yoyo: true,
-}, segonsATrams(INICI_SIRENA));
-animacionsEscena[3] = animacioAbandonament;
+// Els segons es passen a trams amb la durada real de la locució
+ambDurada(3, (durada) => {
+  const segonsATrams = (segons) => segons / durada * TRAMS_TOTALS;
+  animacioAbandonament.to(llumSirena, {
+    opacity: 1,
+    duration: segonsATrams(PULS_SIRENA),
+    ease: 'sine.inOut',
+    repeat: PULSOS_SIRENA * 2 - 1,
+    yoyo: true,
+  }, segonsATrams(INICI_SIRENA));
+});
 
 // ---------- SO DE LA SIRENA ----------
 // So de Pixabay

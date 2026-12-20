@@ -122,7 +122,7 @@ input {
   font-family: "Red Hat Display", sans-serif;
   font-size: 0.672em; /* 43 / 64 */
   font-weight: 500;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.233em; /* fa la mateixa amplada que el títol */
   line-height: 1;
   text-transform: uppercase;
   color: #D4AF37;
@@ -170,23 +170,23 @@ input {
 
 /* Foto de Pixabay */
 #bloc-2 {
-  background-image: url("../media/img/IMG_2_RECUPERACIO/BG_RECUPERACIO_652234-framework-3328433_1920.jpg");
+  background-image: url("../media/img/IMG_2_RECUPERACIO/BG_RECUPERACIO_652234-framework-3328433_1920.webp");
   background-size: cover;
 }
 
 /* Foto pròpia amb textura de Pixabay */
 #bloc-3 {
-  background-image: url("../media/img/IMG_3_ABANDONAMENT/BG_ABANDONAMENT.jpg");
+  background-image: url("../media/img/IMG_3_ABANDONAMENT/BG_ABANDONAMENT.webp");
   background-size: cover;
 }
 
 #bloc-5 {
-  background-image: url("../media/img/IMG_5_CATEDRAL/BG_CATEDRAL.jpg");
+  background-image: url("../media/img/IMG_5_CATEDRAL/BG_CATEDRAL.webp");
   background-size: cover;
 }
 
 #bloc-7 {
-  background-image: url("../media/img/IMG_7_VIU_LA_SEU_VELLA/BG_VIU_LA_SEU_VELLA.jpg");
+  background-image: url("../media/img/IMG_7_VIU_LA_SEU_VELLA/BG_VIU_LA_SEU_VELLA.webp");
   background-size: cover;
 }
 
@@ -422,7 +422,15 @@ input {
   width: 100%;
   aspect-ratio: 3 / 2;
   object-fit: cover;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* Foto vertical */
+.foto-carrusel.vertical {
+  width: 28vw;
+}
+
+.foto-carrusel.vertical img {
+  aspect-ratio: 911 / 1107;
 }
 
 /* Llum de la sirena */
@@ -458,7 +466,7 @@ input {
   position: absolute;
   inset: 0;
   background-color: #3a2c20;
-  background-image: url("../media/img/IMG_4_CASERNA/BG_caserna.png");
+  background-image: url("../media/img/IMG_4_CASERNA/BG_caserna.webp");
   background-size: cover;
   background-position: center;
 }
@@ -481,6 +489,15 @@ input {
   width: 100%;
   aspect-ratio: 3 / 2;
   object-fit: cover;
+}
+
+/* Fotos verticals */
+.foto-pila.vertical {
+  width: 14vw;
+}
+
+.foto-pila.vertical img {
+  aspect-ratio: 828 / 1280;
 }
 
 .indicacio-caserna {
@@ -525,7 +542,7 @@ input {
   justify-content: center;
   gap: 16px;
   background-color: #111111;
-  background-image: url("../media/img/IMG_5_CATEDRAL/BG_CATEDRAL.jpg");
+  background-image: url("../media/img/IMG_5_CATEDRAL/BG_CATEDRAL.webp");
   background-size: cover;
   background-position: center;
   opacity: 0;
@@ -772,6 +789,97 @@ input {
 .btn-secundari .icona {
   width: 24px;
   height: 24px;
+}
+
+.botons-final {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+}
+
+/* ---------- CRÈDITS ---------- */
+.credits {
+  box-sizing: border-box;
+  width: min(800px, 90vw);
+  max-height: 85vh;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #D4AF37;
+  border-radius: 12px;
+  background-color: #23221E;
+  color: #ffffff;
+  color-scheme: dark;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.credits::backdrop {
+  background-color: rgba(0, 0, 0, 0.75);
+}
+
+.credits-contingut {
+  padding: 32px 80px 40px 40px; /* a la dreta, lloc per a la creu */
+}
+
+.credits h2,
+.credits h3 {
+  margin: 0;
+  font-family: "Roboto Serif", serif;
+  font-weight: 500;
+  color: #D4AF37;
+}
+
+.credits h2 {
+  font-size: 32px;
+}
+
+.credits h3 {
+  margin-top: 32px;
+  font-size: 24px;
+}
+
+.credits ul {
+  margin: 12px 0 0;
+  padding-left: 20px;
+}
+
+.credits li {
+  margin-bottom: 8px;
+}
+
+.credits a {
+  color: #F2D77E;
+}
+
+.credits a:focus-visible,
+.btn-tancar:focus-visible {
+  outline: 2px solid #F2D77E;
+  outline-offset: 2px;
+}
+
+/* Sempre visible en baixar pel text */
+.btn-tancar {
+  position: sticky;
+  top: 16px;
+  float: right;
+  margin-right: -62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: #111111;
+  color: #D4AF37;
+  cursor: pointer;
+}
+
+.btn-tancar:hover {
+  color: #F2D77E;
 }
 
 /* Només per al lector de pantalla */

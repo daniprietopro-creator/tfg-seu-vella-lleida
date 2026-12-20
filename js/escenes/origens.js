@@ -13,26 +13,26 @@ document.addEventListener('mousemove', (e) => {
 });
 
 // ---------- COLUMNA D'IMATGES I FINAL ----------
-// Segons en què cada imatge és al centre
-const DURADA_LOCUCIO_ORIGENS = 58.9;
-const CENTRES = [0, 13, 26, 46.3];
+const nombreImatges = columnaOrigens.children.length;
 const PAS_IMATGE = 72; // vh: imatge (70) + espai (2)
 const MARGE_SUPERIOR = 15; // vh
 const CURSOR_FINAL = 50.2; // «Puja al turó»
+const DURADA_LLUM = 1.5; // s
 
 const animacioOrigens = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
 
-CENTRES.forEach((centre, k) => {
-  if (k === 0) return;
-  animacioOrigens.to(columnaOrigens, {
-    top: `${MARGE_SUPERIOR - k * PAS_IMATGE}vh`,
-    duration: centre - CENTRES[k - 1],
-  }, CENTRES[k - 1]);
-});
+// La columna puja a velocitat constant fins a l'última foto
+animacioOrigens.to(columnaOrigens, {
+  top: `${MARGE_SUPERIOR - (nombreImatges - 1) * PAS_IMATGE}vh`,
+  duration: CURSOR_FINAL,
+}, 0);
 
 animacioOrigens.set(escenaOrigens, { cursor: 'auto' }, CURSOR_FINAL);
+// La foscor s'esvaeix i l'última foto es veu sencera
+animacioOrigens.to(llanterna, { opacity: 0, duration: DURADA_LLUM }, CURSOR_FINAL);
 
-animacioOrigens.set({}, {}, DURADA_LOCUCIO_ORIGENS);
+// L'animació dura el mateix que la locució
+ambDurada(6, (durada) => animacioOrigens.set({}, {}, durada));
 animacionsEscena[6] = animacioOrigens;
 
 // ---------- POLS FLOTANT ----------
