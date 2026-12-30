@@ -320,6 +320,38 @@ input {
   background-color: currentColor;
 }
 
+/* En passar-hi el ratolí, el punt s'omple */
+.punts button:hover::before {
+  background-color: currentColor;
+}
+
+/* Nom de l'escena en passar el ratolí o amb el teclat (surt de l'aria-label) */
+.punts button {
+  position: relative;
+}
+
+.punts button::after {
+  content: attr(aria-label);
+  position: absolute;
+  right: calc(100% + 14px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 8px 18px;
+  border-radius: 999px;
+  background-color: var(--fosc);
+  color: var(--blanc);
+  font-size: 16px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+
+.punts button:hover::after,
+.punts button:focus-visible::after {
+  opacity: 1;
+}
+
 /* Subtítols */
 .subtitols {
   position: fixed;
